@@ -24,19 +24,13 @@ with little to no coding on your part.
 
 ## Configuration ##
 
-1. Add the stormpath-shiro .jars to your application using Maven, Ant+Ivy, Grails, SBT or whatever maven-compatible tool you prefer:
+1. Add the stormpath-shiro-servlet-plugin  to your application using Maven, Ant+Ivy, Grails, SBT or whatever maven-compatible tool you prefer:
     
     ```xml
     <dependency>
       <groupId>com.stormpath.shiro</groupId>
-      <artifactId>stormpath-shiro-core</artifactId>
-      <version>0.6.0</version>
-    </dependency>
-    <dependency>
-      <groupId>com.stormpath.sdk</groupId>
-      <artifactId>stormpath-sdk-httpclient</artifactId>
-      <version>1.0.RC2</version>
-      <scope>runtime</scope>
+      <artifactId>stormpath-shiro-servlet-plugin</artifactId>
+      <version>0.7.2</version>
     </dependency>
     ```
 2. Ensure you [have an API Key](http://docs.stormpath.com/rest/quickstart) so your application can communicate
@@ -50,27 +44,24 @@ with little to no coding on your part.
     ```ini
     [main]
     
-    stormpathClient = com.stormpath.shiro.client.ClientFactory
-    ; Replace this value with the file location from #2 above:
-    stormpathClient.apiKeyFileLocation = /home/myhomedir/.stormpath/apiKey.properties
-    ; If you've configured a Shiro CacheManager (recommended to reduce network calls):
+    # Shiro and the Stormpath API can use the same configured Cache Manager
+    cacheManager = org.apache.shiro.cache.MemoryConstrainedCacheManager
+    securityManager.cacheManager = $cacheManager
     stormpathClient.cacheManager = $cacheManager
-    
-    stormpathRealm = com.stormpath.shiro.realm.ApplicationRealm
-    stormpathRealm.client = $stormpathClient
-    stormpathRealm.applicationRestUrl = REPLACE_ME_WITH_YOUR_STORMPATH_APP_REST_URL
-    
-    securityManager.realm = $stormpathRealm
+
+    [stormpath]
+    stormpath.application.href = <application-href-here>
+
     ```
-4. Replace the `stormpathRealm.applicationRestUrl` value above with your [Application's Stormpath-specific REST URL](http://docs.stormpath.com/rest/product-guide/#locate-an-applications-rest-url), for example:
+4. Replace the `<application-href-here>`above with your [Application's Stormpath-specific REST URL](http://docs.stormpath.com/rest/product-guide/#locate-an-applications-rest-url), or set the `stormpath.application.href` system property, for example:
     
     ```ini
-    stormpathRealm.applicationRestUrl = https://api.stormpath.com/v1/applications/someRandomIdHereReplaceMe
+    stormpath.application.href = https://api.stormpath.com/v1/applications/someRandomIdHereReplaceMe
     ```
 
 ## Authentication ##
 
-In a web application, you can use one of Shiro's existing authentication filters to automatically handle authentication requests (e.g. [BasicHttpAuthenticationFilter](http://shiro.apache.org/static/current/apidocs/org/apache/shiro/web/filter/authc/BasicHttpAuthenticationFilter.html), [FormAuthenticationFilter](http://shiro.apache.org/static/current/apidocs/org/apache/shiro/web/filter/authc/FormAuthenticationFilter.html)) and you won't have to code anything - authentication attempts will be processed as expected by the `StormpathRealm` automatically.
+In a web application, you can use one of Shiro's existing authentication filters to automatically handle authentication requests (e.g. [BasicHttpAuthenticationFilter](http://shiro.apache.org/static/current/apidocs/org/apache/shiro/web/filter/authc/BasicHttpAuthenticationFilter.html), [FormAuthenticationFilter](http://shiro.apache.org/static/current/apidocs/org/apache/shiro/web/filter/authc/FormAuthenticationFilter.html)) and you won't have to code anything - authentication attempts will be processed as expected by the Stormpath `ApplicationRealm` automatically.
 
 However, if you want to execute the authentication attempt yourself (e.g. you have a more complex login form or UI technology) or your application is not a web application, this is easy as well:
 
